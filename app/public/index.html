@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brasswork - application review</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Brasswork Makerspace</h1>
+  <p>Application review desk. The AI drafts a note. <strong>You decide.</strong></p>
+  <nav>
+    <a href="/decisions.csv" download id="export-btn" class="button">Export decisions.csv</a>
+    <span id="count" class="muted"></span>
+  </nav>
+</header>
+<main>
+  <section id="list-pane">
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search name, id, text...">
+      <select id="f-status">
+        <option value="all">all</option>
+        <option value="pending">needs a decision</option>
+        <option value="decided">decided</option>
+      </select>
+      <select id="f-review">
+        <option value="all">any review flag</option>
+        <option value="true">flagged by draft</option>
+        <option value="false">not flagged</option>
+      </select>
+      <select id="f-area"><option value="all">any area</option></select>
+      <select id="f-channel">
+        <option value="all">any channel</option>
+        <option value="web">web</option>
+        <option value="paper">paper</option>
+      </select>
+    </div>
+    <table id="list">
+      <thead><tr>
+        <th>ID</th><th>Name</th><th>Areas</th><th>Channel</th><th>Flag</th><th>Decision</th>
+      </tr></thead>
+      <tbody id="list-body"></tbody>
+    </table>
+  </section>
+  <section id="detail-pane">
+    <div id="detail-empty" class="muted">Select an application.</div>
+    <div id="detail" hidden></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

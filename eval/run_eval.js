@@ -5,6 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import 'dotenv/config';
 import OpenAI from 'openai';
 import { draftSampleOffline, SAMPLE_LLM_INSTRUCTIONS } from '../src/draft/sample.js';
 

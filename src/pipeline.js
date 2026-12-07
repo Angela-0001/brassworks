@@ -3,6 +3,7 @@
 // Reads applications, validates, dedupes, checks rules, drafts notes.
 import fs from 'node:fs';
 import path from 'node:path';
+import 'dotenv/config';
 import { toCsv } from './csv.js';
 import { validateLine, applicantKey } from './validate.js';
 import { checkApplication } from './rules.js';

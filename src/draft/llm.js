@@ -8,40 +8,24 @@ import OpenAI from 'openai';
 import { draftOffline, ALLOWED_TAGS } from './offline.js';
 
 function buildPrompt(app, checks) {
-  const checkDigest = checks.map((c) => `${c.area_id}/${c.check}=${c.result}: ${c.detail}`);
-  const fields = {
-    application_id: app.application_id,
-    applicant: {
-      name: app.applicant?.name,
-      date_of_birth: app.applicant?.date_of_birth,
-      stated_age: app.applicant?.stated_age,
-    },
-    guardian: app.guardian ? { name: app.guardian.name, relationship: app.guardian.relationship } : null,
-    requested_areas: app.requested_areas,
-    availability: app.availability,
-    experience: app.experience,
-    project_idea: app.project_idea,
-    inductions: app.inductions,
-    rule_results: checkDigest,
-  };
+  const checkDigest = checks.map((c) => `${c.area_id}/${c.check}=${c.result}`).join(', ');
   return [
-    'You draft a short review note for a staff member at a community makerspace.',
-    'A staff member, not you, makes every decision about the applicant. Never approve or reject anyone.',
+    'Draft a short review note for a makerspace staff member. Output JSON only, no markdown.',
     '',
-    'APPLICATION AND RULE RESULTS (JSON):',
-    JSON.stringify(fields, null, 2),
+    `Name: ${app.applicant?.name}`,
+    `Areas requested: ${app.requested_areas.join(', ')}`,
+    `Experience: ${String(app.experience || '').slice(0, 300)}`,
+    `Project: ${String(app.project_idea || '').slice(0, 200)}`,
+    `Rule results: ${checkDigest}`,
     '',
-    'Reply with a single JSON object, no markdown, with exactly these keys:',
-    '{"tags": array of tags from exactly this list: ' + JSON.stringify(ALLOWED_TAGS) + ',',
-    ' "summary": one or two sentences for the reviewer, neutral tone, no decision;',
-    ' "suggested_areas": [{"area_id": one of the requested_areas, "reason": "why this area suits them, or what blocks it"}],',
-    ' "evidence": [{"field": "experience" or "project_idea", "quote": "EXACT words copied from that field"}],',
-    ' "questions_for_staff": array of specific questions a reviewer should ask, possibly empty,',
-    ' "needs_review": true if a person must look closely before booking, false otherwise,',
-    ' "review_reasons": array of short reasons when needs_review is true}',
-    '',
-    'Every quote must be copied character-for-character from the experience or project_idea field.',
-    'Use the rule_results to decide needs_review: any unclear or failed check means true.',
+    'Reply with this JSON:',
+    `{"tags":["one or more of: woodworking,electronics,3d_printing,laser_cutting,textiles,metalwork,software,repair"],`,
+    ` "summary":"1-2 neutral sentences for the reviewer, no decision",`,
+    ` "suggested_areas":[{"area_id":"..","reason":".."}],`,
+    ` "evidence":[{"field":"experience","quote":"exact words from experience field"}],`,
+    ` "questions_for_staff":[".."],`,
+    ` "needs_review":true,`,
+    ` "review_reasons":["..if needs_review"]}`,
   ].join('\n');
 }
 
@@ -101,7 +85,7 @@ function clampDraft(parsed, app, checks, fallback) {
 
 export function createLlmDrafter(config) {
   const { baseUrl, model, apiKey } = config;
-  const client = new OpenAI({ baseURL: baseUrl, apiKey, timeout: 60000, maxRetries: 0 });
+  const client = new OpenAI({ baseURL: baseUrl, apiKey, timeout: 120000, maxRetries: 0 });
 
   async function callWithRetry(params, retries = 4) {
     for (let attempt = 0; attempt <= retries; attempt++) {

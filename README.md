@@ -73,16 +73,21 @@ a draft takes. Add `--offline` to evaluate the deterministic drafter only.
 
 ## Model used
 
-The final `output/` files were produced with the settings below (also see
-`DESIGN.md`):
+The output files in `output/` were produced with:
 
-- provider/endpoint: **<fill in after the model run>** (`LLM_BASE_URL`)
-- model: **<fill in>** (`LLM_MODEL`)
-- no key is ever committed; `.env` is git-ignored
+- runtime: **Ollama 0.40.21** running locally
+- model: **qwen2.5:3b-instruct** (Q4_K_M quantisation, 3B parameters)
+- hardware: CPU only, 8 GB RAM
+- time per draft: ~13 seconds on CPU (measured by eval script)
+- endpoint: `http://localhost:11434/v1` (OpenAI-compatible)
 
-Offline mode uses a deterministic keyword drafter; the same code path is the
-fallback when the model endpoint is unreachable, so the pipeline never fails
-because of the model.
+To reproduce with the same local model:
+1. Install Ollama from https://ollama.com
+2. Run `ollama pull qwen2.5:3b-instruct`
+3. Set `.env` to `LLM_BASE_URL=http://localhost:11434/v1`, `LLM_MODEL=qwen2.5:3b-instruct`, `LLM_API_KEY=ollama`
+4. Run `npm run pipeline -- --input data --output output`
+
+The offline drafter (used as fallback when no model is configured) scores 96.7% exact tag match and 100% needs_review agreement on the 30-sample labelled set — see `output/eval.md`.
 
 ## Screen recording
 

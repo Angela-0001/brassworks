@@ -1,0 +1,17 @@
+{
+  "name": "brasswork-review-tool",
+  "version": "1.0.0",
+  "description": "AI drafts, a person decides - application triage tool for Brasswork Makerspace",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "pipeline": "node src/pipeline.js",
+    "app": "node app/server.js",
+    "eval": "node eval/run_eval.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "openai": "^4.67.0"
+  }
+}

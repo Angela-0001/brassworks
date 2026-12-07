@@ -91,5 +91,4 @@ The offline drafter (used as fallback when no model is configured) scores 96.7% 
 
 ## Screen recording
 
-*(3-minute walkthrough of the review app: <link or file, added before
-submission>)*
+https://drive.google.com/file/d/1JX4fMSavRDu5fuNsIrwdP4ShGcCTzG58/view?usp=sharing

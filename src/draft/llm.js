@@ -101,13 +101,33 @@ function clampDraft(parsed, app, checks, fallback) {
 
 export function createLlmDrafter(config) {
   const { baseUrl, model, apiKey } = config;
-  const client = new OpenAI({ baseURL: baseUrl, apiKey, timeout: 60000, maxRetries: 1 });
+  const client = new OpenAI({ baseURL: baseUrl, apiKey, timeout: 60000, maxRetries: 0 });
+
+  async function callWithRetry(params, retries = 4) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        return await client.chat.completions.create(params);
+      } catch (err) {
+        const is429 = err.status === 429 || /rate.?limit/i.test(String(err.message));
+        if (is429 && attempt < retries) {
+          // extract retry-after from header or back off exponentially
+          const retryAfter = Number(err.headers?.['retry-after'] || err.headers?.['x-ratelimit-reset-requests'] || 0);
+          const delay = retryAfter > 0 ? retryAfter * 1000 : Math.min(2000 * 2 ** attempt, 32000);
+          process.stdout.write(`  rate limited, waiting ${(delay/1000).toFixed(0)}s (attempt ${attempt+1})...\n`);
+          await new Promise((r) => setTimeout(r, delay));
+        } else {
+          throw err;
+        }
+      }
+    }
+  }
+
   return {
     model,
     async draft(app, checks) {
       const fallback = draftOffline(app, checks);
       try {
-        const res = await client.chat.completions.create({
+        const res = await callWithRetry({
           model,
           messages: [
             { role: 'system', content: 'You are a careful drafting assistant for a makerspace review desk. Output strict JSON only.' },

@@ -1,7 +1,7 @@
 # Drafting evaluation
 
 Mode: offline (deterministic drafter, no network)
-Sample: 30 labelled applications, 5 run(s).
+Sample: 30 labelled applications, 3 run(s).
 Every number below is computed by eval/run_eval.js.
 
 ## Agreement with the staff member (run 1)
@@ -41,19 +41,19 @@ A case is listed when the tag set or the needs_review flag differs from the staf
 
 | measure | value |
 | --- | --- |
-| samples with identical tags in all 5 runs | 30/30 (100.0%) |
-| samples with identical needs_review in all 5 runs | 30/30 (100.0%) |
-| macro F1 across runs | 99.2 , 99.2 , 99.2 , 99.2 , 99.2 |
+| samples with identical tags in all 3 runs | 30/30 (100.0%) |
+| samples with identical needs_review in all 3 runs | 30/30 (100.0%) |
+| macro F1 across runs | 99.2 , 99.2 , 99.2 |
 | macro F1 mean +/- sd | 99.2% +/- 0.0 |
-| exact-match rate across runs | 96.7 , 96.7 , 96.7 , 96.7 , 96.7 |
+| exact-match rate across runs | 96.7 , 96.7 , 96.7 |
 
 ## Time per draft
 
 | measure | value |
 | --- | --- |
-| total drafts timed | 150 |
-| mean per draft | 0 ms |
+| total drafts timed | 90 |
+| mean per draft | 2 ms |
 | median per draft | 0 ms |
-| slowest draft | 4 ms |
+| slowest draft | 88 ms |
 | fastest draft | 0 ms |
-| wall clock, run 1 (30 samples) | 8 ms |
+| wall clock, run 1 (30 samples) | 16 ms |

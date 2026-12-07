@@ -105,16 +105,27 @@ async function main() {
 
   const drafts = [];
   const t0 = Date.now();
-  const CONCURRENCY = 5;
+  // No throttle for local endpoints; throttle only for remote APIs.
+  const isLocal = (process.env.LLM_BASE_URL || '').includes('localhost');
+  const MIN_INTERVAL_MS = isLocal ? 0 : 500;
+  let lastCall = 0;
+  const CONCURRENCY = isLocal ? 4 : 1;
   let idx = 0;
   async function worker() {
     while (idx < current.length) {
       const app = current[idx++];
       const checks = checksByApp.get(app.application_id);
+      const wait = MIN_INTERVAL_MS - (Date.now() - lastCall);
+      if (drafter && wait > 0) await new Promise((r) => setTimeout(r, wait));
+      lastCall = Date.now();
       let draft;
       if (drafter) draft = await drafter.draft(app, checks);
       else draft = draftOffline(app, checks);
       drafts.push(draft);
+      if (drafts.length % 20 === 0) {
+        const llm = drafts.filter((d) => d.drafted_by === 'llm').length;
+        process.stdout.write(`  ${drafts.length}/${current.length} drafted (${llm} by model)...\n`);
+      }
     }
   }
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, current.length) }, worker));
